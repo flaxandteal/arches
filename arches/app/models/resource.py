@@ -997,13 +997,34 @@ class Resource(models.ResourceInstance):
                     else None
                 )
             else:
-                # the index lookup above only establishes which ids actually exist
-                related_resources = True
+                # Build the documents the index would have returned from the
+                # stored descriptors, in the same shape, so the code below
+                # (counts, localized descriptors) needs no second path
+                related_resources = {"docs": []}
+                for instance in models.ResourceInstance.objects.filter(
+                    pk__in=instanceids
+                ).only("pk", "graph_id", "legacyid", "descriptors"):
+                    descriptors = instance.descriptors or {}
+                    source = {
+                        "resourceinstanceid": str(instance.pk),
+                        "graph_id": str(instance.graph_id),
+                        "legacyid": instance.legacyid,
+                    }
+                    for descriptor_type, key in (
+                        ("displayname", "name"),
+                        ("displaydescription", "description"),
+                        ("map_popup", "map_popup"),
+                    ):
+                        source[descriptor_type] = [
+                            {"language": language, "value": values[key]}
+                            for language, values in descriptors.items()
+                            if isinstance(values, dict) and values.get(key)
+                        ]
+                    related_resources["docs"].append(
+                        {"_id": str(instance.pk), "found": True, "_source": source}
+                    )
                 related_resource_ids = [
-                    str(pk)
-                    for pk in models.ResourceInstance.objects.filter(
-                        pk__in=instanceids
-                    ).values_list("pk", flat=True)
+                    doc["_id"] for doc in related_resources["docs"]
                 ]
 
             if related_resources:

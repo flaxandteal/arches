@@ -78,6 +78,7 @@ This branch (`fat_dev/8.1.x`) tracks `upstream/dev/8.1.x` with additional patche
 | PostgreSQL | Remove `CREATE DATABASE template_postgis` from `init-unix.sql` (already provided by `postgis/postgis` image) | `docker/8.1` branch |
 | App startup | Catch `PermissionError` from `generate_frontend_configuration()` so the app starts under a read-only filesystem | `docker/8.1` branch (`95873a9`) |
 | Dependencies | `psycopg2` → `psycopg2-binary` (bundles libpq, no runtime `libpq-dev` needed) | `docker/8.1` branch |
+| Search | With `ELASTICSEARCH_ENABLED = False`, build related-resource docs from stored descriptors (resource reports with relations returned 500) | `fix/related-resources-without-es` (`a27b882`) |
 
 ### Docker image tagging
 
